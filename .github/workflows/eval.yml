@@ -48,6 +48,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
+          set -o pipefail
           ARGS="--model ${{ inputs.model }} --solver-url http://127.0.0.1:8080 --rpm ${{ inputs.rpm }}"
           [ -n "${{ inputs.limit }}" ] && ARGS="$ARGS --limit ${{ inputs.limit }}"
           [ "${{ inputs.explain }}" = "false" ] && ARGS="$ARGS --no-explain"

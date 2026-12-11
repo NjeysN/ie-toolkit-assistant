@@ -71,3 +71,34 @@ def test_whole_conversation_is_sent_to_the_model(solver):
     reply = Assistant(Recording({}), solver, model_explanations=False).respond(messages)
     assert "User: iki makine" in seen["text"] and "Assistant: Hedefiniz?" in seen["text"]
     assert reply.rule == "Johnson" and reply.result["makespan"] == 35
+
+
+def test_overloaded_model_gives_a_busy_message_not_a_crash(solver):
+    from assistant.llm import ModelUnavailable
+
+    class Busy(FakeClient):
+        def extract(self, conversation):
+            raise ModelUnavailable("503")
+    reply = Assistant(Busy({}), solver).respond(MSG)
+    assert reply.kind == "busy" and "yoğun" in reply.text
+
+
+def test_gemini_client_retries_overload_then_gives_up(monkeypatch):
+    from google.genai import errors
+    from assistant import llm
+
+    calls = []
+
+    class Models:
+        def generate_content(self, **kwargs):
+            calls.append(1)
+            raise errors.ServerError(503, {"error": {"code": 503, "message": "busy", "status": "UNAVAILABLE"}})
+
+    client = llm.GeminiClient(model="test", api_key="x", retry_delays=(0, 0))
+    client._client = type("C", (), {"models": Models()})()
+    try:
+        client.explain("{}", "en")
+        raise AssertionError("expected ModelUnavailable")
+    except llm.ModelUnavailable:
+        pass
+    assert len(calls) == 3   # first try + 2 retries

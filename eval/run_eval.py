@@ -167,17 +167,21 @@ def main():
         model, delay = llm.model, 60.0 / args.rpm
 
     assistant = Assistant(llm, solver, model_explanations=not args.no_explain)
-    rows = []
+    rows, not_run = [], []
     for i, case in enumerate(cases, 1):
         started = time.monotonic()
         try:
             reply = assistant.respond(case["messages"])
         except QuotaExceeded:
+            reply = None
+        if reply is None or reply.kind == "quota":
             print(f"Quota reached after {i - 1} cases; scoring what we have.", file=sys.stderr)
+            not_run += [c["id"] for c in cases[i - 1:]]
             break
-        if reply.kind == "quota":
-            print(f"Quota reached after {i - 1} cases; scoring what we have.", file=sys.stderr)
-            break
+        if reply.kind == "busy":   # the provider was down, not a model mistake: reported separately
+            print(f"[{i}/{len(cases)}] {case['id']} skipped (model unavailable)", file=sys.stderr)
+            not_run.append(case["id"])
+            continue
         rows.append(score(case, reply, solver))
         mark = "✓" if rows[-1]["outcome"] and rows[-1].get("answer", True) else "✗"
         print(f"[{i}/{len(cases)}] {case['id']} {mark}", file=sys.stderr)
@@ -185,6 +189,8 @@ def main():
         time.sleep(max(0.0, delay * calls - (time.monotonic() - started)))
 
     summary = summarize(rows, model)
+    if not_run:
+        summary += f"\n\n{len(not_run)} case(s) not run because the model was unavailable or out of quota: {', '.join(not_run)}"
     out = HERE / "results"
     out.mkdir(exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")

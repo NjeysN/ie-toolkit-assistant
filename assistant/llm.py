@@ -5,6 +5,7 @@ offline, for free, and gives the same result every time.
 """
 import json
 import os
+import time
 from dataclasses import dataclass
 from typing import Callable, Protocol
 
@@ -16,6 +17,10 @@ class QuotaExceeded(Exception):
     """The model provider refused the request because a rate limit or daily quota was reached."""
 
 
+class ModelUnavailable(Exception):
+    """The model is temporarily overloaded or down, even after retrying."""
+
+
 class LLMClient(Protocol):
     model: str
 
@@ -25,11 +30,12 @@ class LLMClient(Protocol):
 
 
 class GeminiClient:
-    def __init__(self, model: str | None = None, api_key: str | None = None):
+    def __init__(self, model: str | None = None, api_key: str | None = None, retry_delays: tuple[float, ...] = (5, 15, 30)):
         from google import genai  # imported here so tests don't need the SDK configured
 
         self.model = model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self._client = genai.Client(api_key=api_key or os.environ["GEMINI_API_KEY"])
+        self.retry_delays = retry_delays
 
     @property
     def is_gemma(self) -> bool:
@@ -52,12 +58,18 @@ class GeminiClient:
                 response_mime_type="application/json" if schema else "text/plain",
                 response_schema=schema,
             )
-        try:
-            return self._client.models.generate_content(model=self.model, contents=contents, config=config)
-        except errors.APIError as e:
-            if e.code == 429:
-                raise QuotaExceeded(str(e)) from e
-            raise
+        # Free models are sometimes overloaded (503). Wait and retry a few times before giving up.
+        for attempt, delay in enumerate((*self.retry_delays, None)):
+            try:
+                return self._client.models.generate_content(model=self.model, contents=contents, config=config)
+            except errors.APIError as e:
+                if e.code == 429:
+                    raise QuotaExceeded(str(e)) from e
+                if e.code is None or e.code < 500:
+                    raise
+                if delay is None:
+                    raise ModelUnavailable(str(e)) from e
+                time.sleep(delay)
 
     def extract(self, conversation: str) -> Extraction:
         response = self._generate(EXTRACTION_SYSTEM, conversation, schema=Extraction)

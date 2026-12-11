@@ -8,7 +8,7 @@
 from dataclasses import dataclass, field
 
 from .explain import allowed_numbers, facts_for_model, template, unverified_numbers
-from .llm import LLMClient, QuotaExceeded
+from .llm import LLMClient, ModelUnavailable, QuotaExceeded
 from .messages import ask_text
 from .planning import make_plan
 from .schema import Extraction
@@ -17,7 +17,7 @@ from .solver import SolverClient, SolverError
 
 @dataclass
 class Reply:
-    kind: str                       # "answer", "question", "out_of_scope", "error", "quota"
+    kind: str                       # "answer", "question", "out_of_scope", "error", "quota", "busy"
     text: str
     rule: str | None = None
     extraction: Extraction | None = None
@@ -25,6 +25,11 @@ class Reply:
     explanation_source: str | None = None       # "model" or "template"
     rejected_numbers: list[float] = field(default_factory=list)
 
+
+BUSY_TEXT = {
+    "tr": "Model şu anda çok yoğun. Lütfen birkaç dakika sonra tekrar deneyin.",
+    "en": "The model is very busy right now. Please try again in a few minutes.",
+}
 
 QUOTA_TEXT = {
     "tr": "Demonun günlük model kotası doldu. Lütfen yarın tekrar deneyin.",
@@ -52,6 +57,8 @@ class Assistant:
             extraction = self.llm.extract(conversation_text(messages))
         except QuotaExceeded:
             return Reply("quota", QUOTA_TEXT[guess_language(last_user)])
+        except ModelUnavailable:
+            return Reply("busy", BUSY_TEXT[guess_language(last_user)])
 
         lang = extraction.language.value
         plan = make_plan(extraction)
