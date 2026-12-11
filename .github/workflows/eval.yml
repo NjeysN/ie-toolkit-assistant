@@ -1,0 +1,57 @@
+name: Evaluation
+
+# Runs the 95-case evaluation against a real model. Started by hand to protect the free API quota.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Gemini model name
+        default: gemini-2.5-flash-lite
+      limit:
+        description: Number of cases (empty = all)
+        default: ""
+      explain:
+        description: Also test model explanations (uses about twice the quota)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the IE Toolkit solver
+        uses: actions/checkout@v4
+        with:
+          repository: NjeysN/ie-toolkit
+          path: ie-toolkit
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Start the solver API
+        run: |
+          dotnet build ie-toolkit/src/IEToolkit.Api -c Release
+          ASPNETCORE_URLS=http://127.0.0.1:8080 dotnet run --no-build -c Release --project ie-toolkit/src/IEToolkit.Api &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8080/health && break; sleep 2; done
+      - name: Run the evaluation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          ARGS="--model ${{ inputs.model }} --solver-url http://127.0.0.1:8080"
+          [ -n "${{ inputs.limit }}" ] && ARGS="$ARGS --limit ${{ inputs.limit }}"
+          [ "${{ inputs.explain }}" = "false" ] && ARGS="$ARGS --no-explain"
+          python eval/run_eval.py $ARGS | tee summary.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: eval/results
