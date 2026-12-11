@@ -6,10 +6,13 @@ on:
     inputs:
       model:
         description: Gemini model name
-        default: gemini-2.5-flash-lite
+        default: gemini-3.5-flash-lite
       limit:
         description: Number of cases (empty = all)
         default: ""
+      rpm:
+        description: Requests per minute to stay under
+        default: "12"
       explain:
         description: Also test model explanations (uses about twice the quota)
         type: boolean
@@ -45,7 +48,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          ARGS="--model ${{ inputs.model }} --solver-url http://127.0.0.1:8080"
+          ARGS="--model ${{ inputs.model }} --solver-url http://127.0.0.1:8080 --rpm ${{ inputs.rpm }}"
           [ -n "${{ inputs.limit }}" ] && ARGS="$ARGS --limit ${{ inputs.limit }}"
           [ "${{ inputs.explain }}" = "false" ] && ARGS="$ARGS --no-explain"
           python eval/run_eval.py $ARGS | tee summary.md

@@ -3,6 +3,7 @@
 `GeminiClient` talks to the Gemini API. `FakeClient` returns prepared answers, so every test runs
 offline, for free, and gives the same result every time.
 """
+import json
 import os
 from dataclasses import dataclass
 from typing import Callable, Protocol
@@ -27,18 +28,30 @@ class GeminiClient:
     def __init__(self, model: str | None = None, api_key: str | None = None):
         from google import genai  # imported here so tests don't need the SDK configured
 
-        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-2.5-flash-lite")
+        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self._client = genai.Client(api_key=api_key or os.environ["GEMINI_API_KEY"])
+
+    @property
+    def is_gemma(self) -> bool:
+        return self.model.startswith("gemma")
 
     def _generate(self, system: str, contents: str, schema=None):
         from google.genai import errors, types
 
-        config = types.GenerateContentConfig(
-            system_instruction=system,
-            temperature=0,
-            response_mime_type="application/json" if schema else "text/plain",
-            response_schema=schema,
-        )
+        if self.is_gemma:
+            # Gemma models on the Gemini API don't take system instructions or a response schema,
+            # so both go into the prompt and the JSON is parsed from the text.
+            if schema is not None:
+                system += ("\n\nReply with only a JSON object (no code fences) matching this JSON schema:\n"
+                           + json.dumps(schema.model_json_schema()))
+            contents, config = f"{system}\n\n---\n\n{contents}", types.GenerateContentConfig(temperature=0)
+        else:
+            config = types.GenerateContentConfig(
+                system_instruction=system,
+                temperature=0,
+                response_mime_type="application/json" if schema else "text/plain",
+                response_schema=schema,
+            )
         try:
             return self._client.models.generate_content(model=self.model, contents=contents, config=config)
         except errors.APIError as e:
@@ -48,9 +61,11 @@ class GeminiClient:
 
     def extract(self, conversation: str) -> Extraction:
         response = self._generate(EXTRACTION_SYSTEM, conversation, schema=Extraction)
-        if response.parsed is None:
-            return Extraction.model_validate_json(response.text)
-        return response.parsed
+        parsed = None if self.is_gemma else response.parsed
+        if parsed is None:
+            text = response.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+            return Extraction.model_validate_json(text)
+        return parsed
 
     def explain(self, facts: str, language: str) -> str:
         return self._generate(EXPLAIN_SYSTEM.format(language=language), facts).text.strip()

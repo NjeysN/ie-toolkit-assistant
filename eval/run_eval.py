@@ -1,6 +1,6 @@
 """Runs the evaluation set against a model and scores the results.
 
-    python eval/run_eval.py --model gemini-2.5-flash-lite      # real model (needs GEMINI_API_KEY, SOLVER_URL)
+    python eval/run_eval.py --model gemini-3.5-flash-lite      # real model (needs GEMINI_API_KEY, SOLVER_URL)
     python eval/run_eval.py --oracle                            # perfect "model": checks the scoring itself
 
 Scores per case:
@@ -137,7 +137,7 @@ def summarize(rows: list[dict], model: str) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=None, help="Gemini model name (default: GEMINI_MODEL or gemini-2.5-flash-lite)")
+    ap.add_argument("--model", default=None, help="Gemini model name (default: GEMINI_MODEL or gemini-3.5-flash-lite)")
     ap.add_argument("--oracle", action="store_true", help="use the correct extractions instead of a model")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--rpm", type=float, default=12, help="stay under this many model requests per minute")
