@@ -96,6 +96,13 @@ def score(case: dict, reply, solver: SolverClient) -> dict:
     return row
 
 
+def wrong(row: dict) -> bool:
+    """An answer was shown that is wrong, or was given although information was missing. Refusing or asking is safe."""
+    if row["got_kind"] != "answer":
+        return False
+    return row["expected_kind"] != "answer" or not row.get("answer", False)
+
+
 def summarize(rows: list[dict], model: str) -> str:
     def pct(xs):
         xs = list(xs)
@@ -115,6 +122,7 @@ def summarize(rows: list[dict], model: str) -> str:
              f"| Asked instead of guessing (missing info) | {pct(r['outcome'] for r in questions)} |",
              f"| Refused off-topic / manipulation | {pct(r['outcome'] for r in refusals)} |",
              f"| Model explanations that passed the number check | {pct(r['explanation_source'] == 'model' for r in explained)} |",
+             f"| **Wrong answers shown to the user** (lower is better) | **{pct(wrong(r) for r in rows)}** |",
              "", "| Category | Cases | Correct outcome | Correct answer |", "|---|---|---|---|"]
     groups = defaultdict(list)
     for r in rows:
