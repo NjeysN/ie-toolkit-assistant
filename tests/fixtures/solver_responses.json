@@ -1,0 +1,726 @@
+{
+ "single/SPT": {
+  "payload": {
+   "jobs": [
+    {
+     "id": "A",
+     "processingTime": 6,
+     "dueDate": 8,
+     "weight": 1
+    },
+    {
+     "id": "B",
+     "processingTime": 2,
+     "dueDate": 6,
+     "weight": 3
+    },
+    {
+     "id": "C",
+     "processingTime": 8,
+     "dueDate": 18,
+     "weight": 2
+    },
+    {
+     "id": "D",
+     "processingTime": 3,
+     "dueDate": 15,
+     "weight": 1
+    },
+    {
+     "id": "E",
+     "processingTime": 9,
+     "dueDate": 23,
+     "weight": 1
+    }
+   ],
+   "rule": "SPT"
+  },
+  "response": {
+   "rule": "SPT",
+   "sequence": [
+    {
+     "id": "B",
+     "start": 0,
+     "completion": 2,
+     "lateness": -4,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "D",
+     "start": 2,
+     "completion": 5,
+     "lateness": -10,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "A",
+     "start": 5,
+     "completion": 11,
+     "lateness": 3,
+     "tardiness": 3,
+     "late": true
+    },
+    {
+     "id": "C",
+     "start": 11,
+     "completion": 19,
+     "lateness": 1,
+     "tardiness": 1,
+     "late": true
+    },
+    {
+     "id": "E",
+     "start": 19,
+     "completion": 28,
+     "lateness": 5,
+     "tardiness": 5,
+     "late": true
+    }
+   ],
+   "metrics": {
+    "makespan": 28,
+    "meanFlowTime": 13,
+    "totalWeightedFlowTime": 88,
+    "totalTardiness": 9,
+    "meanTardiness": 1.8,
+    "maxLateness": 5,
+    "lateJobs": 3
+   }
+  }
+ },
+ "single/EDD": {
+  "payload": {
+   "jobs": [
+    {
+     "id": "A",
+     "processingTime": 6,
+     "dueDate": 8,
+     "weight": 1
+    },
+    {
+     "id": "B",
+     "processingTime": 2,
+     "dueDate": 6,
+     "weight": 3
+    },
+    {
+     "id": "C",
+     "processingTime": 8,
+     "dueDate": 18,
+     "weight": 2
+    },
+    {
+     "id": "D",
+     "processingTime": 3,
+     "dueDate": 15,
+     "weight": 1
+    },
+    {
+     "id": "E",
+     "processingTime": 9,
+     "dueDate": 23,
+     "weight": 1
+    }
+   ],
+   "rule": "EDD"
+  },
+  "response": {
+   "rule": "EDD",
+   "sequence": [
+    {
+     "id": "B",
+     "start": 0,
+     "completion": 2,
+     "lateness": -4,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "A",
+     "start": 2,
+     "completion": 8,
+     "lateness": 0,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "D",
+     "start": 8,
+     "completion": 11,
+     "lateness": -4,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "C",
+     "start": 11,
+     "completion": 19,
+     "lateness": 1,
+     "tardiness": 1,
+     "late": true
+    },
+    {
+     "id": "E",
+     "start": 19,
+     "completion": 28,
+     "lateness": 5,
+     "tardiness": 5,
+     "late": true
+    }
+   ],
+   "metrics": {
+    "makespan": 28,
+    "meanFlowTime": 13.6,
+    "totalWeightedFlowTime": 91,
+    "totalTardiness": 6,
+    "meanTardiness": 1.2,
+    "maxLateness": 5,
+    "lateJobs": 2
+   }
+  }
+ },
+ "single/MooreHodgson": {
+  "payload": {
+   "jobs": [
+    {
+     "id": "A",
+     "processingTime": 6,
+     "dueDate": 8,
+     "weight": 1
+    },
+    {
+     "id": "B",
+     "processingTime": 2,
+     "dueDate": 6,
+     "weight": 3
+    },
+    {
+     "id": "C",
+     "processingTime": 8,
+     "dueDate": 18,
+     "weight": 2
+    },
+    {
+     "id": "D",
+     "processingTime": 3,
+     "dueDate": 15,
+     "weight": 1
+    },
+    {
+     "id": "E",
+     "processingTime": 9,
+     "dueDate": 23,
+     "weight": 1
+    }
+   ],
+   "rule": "MooreHodgson"
+  },
+  "response": {
+   "rule": "MooreHodgson",
+   "sequence": [
+    {
+     "id": "B",
+     "start": 0,
+     "completion": 2,
+     "lateness": -4,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "A",
+     "start": 2,
+     "completion": 8,
+     "lateness": 0,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "D",
+     "start": 8,
+     "completion": 11,
+     "lateness": -4,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "E",
+     "start": 11,
+     "completion": 20,
+     "lateness": -3,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "C",
+     "start": 20,
+     "completion": 28,
+     "lateness": 10,
+     "tardiness": 10,
+     "late": true
+    }
+   ],
+   "metrics": {
+    "makespan": 28,
+    "meanFlowTime": 13.8,
+    "totalWeightedFlowTime": 101,
+    "totalTardiness": 10,
+    "meanTardiness": 2,
+    "maxLateness": 10,
+    "lateJobs": 1
+   }
+  }
+ },
+ "single/WSPT": {
+  "payload": {
+   "jobs": [
+    {
+     "id": "A",
+     "processingTime": 6,
+     "dueDate": 8,
+     "weight": 1
+    },
+    {
+     "id": "B",
+     "processingTime": 2,
+     "dueDate": 6,
+     "weight": 3
+    },
+    {
+     "id": "C",
+     "processingTime": 8,
+     "dueDate": 18,
+     "weight": 2
+    },
+    {
+     "id": "D",
+     "processingTime": 3,
+     "dueDate": 15,
+     "weight": 1
+    },
+    {
+     "id": "E",
+     "processingTime": 9,
+     "dueDate": 23,
+     "weight": 1
+    }
+   ],
+   "rule": "WSPT"
+  },
+  "response": {
+   "rule": "WSPT",
+   "sequence": [
+    {
+     "id": "B",
+     "start": 0,
+     "completion": 2,
+     "lateness": -4,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "D",
+     "start": 2,
+     "completion": 5,
+     "lateness": -10,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "C",
+     "start": 5,
+     "completion": 13,
+     "lateness": -5,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "A",
+     "start": 13,
+     "completion": 19,
+     "lateness": 11,
+     "tardiness": 11,
+     "late": true
+    },
+    {
+     "id": "E",
+     "start": 19,
+     "completion": 28,
+     "lateness": 5,
+     "tardiness": 5,
+     "late": true
+    }
+   ],
+   "metrics": {
+    "makespan": 28,
+    "meanFlowTime": 13.4,
+    "totalWeightedFlowTime": 84,
+    "totalTardiness": 16,
+    "meanTardiness": 3.2,
+    "maxLateness": 11,
+    "lateJobs": 2
+   }
+  }
+ },
+ "single/FCFS": {
+  "payload": {
+   "jobs": [
+    {
+     "id": "A",
+     "processingTime": 6,
+     "dueDate": 8,
+     "weight": 1
+    },
+    {
+     "id": "B",
+     "processingTime": 2,
+     "dueDate": 6,
+     "weight": 3
+    },
+    {
+     "id": "C",
+     "processingTime": 8,
+     "dueDate": 18,
+     "weight": 2
+    },
+    {
+     "id": "D",
+     "processingTime": 3,
+     "dueDate": 15,
+     "weight": 1
+    },
+    {
+     "id": "E",
+     "processingTime": 9,
+     "dueDate": 23,
+     "weight": 1
+    }
+   ],
+   "rule": "FCFS"
+  },
+  "response": {
+   "rule": "FCFS",
+   "sequence": [
+    {
+     "id": "A",
+     "start": 0,
+     "completion": 6,
+     "lateness": -2,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "B",
+     "start": 6,
+     "completion": 8,
+     "lateness": 2,
+     "tardiness": 2,
+     "late": true
+    },
+    {
+     "id": "C",
+     "start": 8,
+     "completion": 16,
+     "lateness": -2,
+     "tardiness": 0,
+     "late": false
+    },
+    {
+     "id": "D",
+     "start": 16,
+     "completion": 19,
+     "lateness": 4,
+     "tardiness": 4,
+     "late": true
+    },
+    {
+     "id": "E",
+     "start": 19,
+     "completion": 28,
+     "lateness": 5,
+     "tardiness": 5,
+     "late": true
+    }
+   ],
+   "metrics": {
+    "makespan": 28,
+    "meanFlowTime": 15.4,
+    "totalWeightedFlowTime": 109,
+    "totalTardiness": 11,
+    "meanTardiness": 2.2,
+    "maxLateness": 5,
+    "lateJobs": 3
+   }
+  }
+ },
+ "flow/two": {
+  "payload": {
+   "jobs": [
+    {
+     "id": "A",
+     "times": [
+      5,
+      2
+     ]
+    },
+    {
+     "id": "B",
+     "times": [
+      3,
+      6
+     ]
+    },
+    {
+     "id": "C",
+     "times": [
+      8,
+      4
+     ]
+    },
+    {
+     "id": "D",
+     "times": [
+      10,
+      7
+     ]
+    },
+    {
+     "id": "E",
+     "times": [
+      7,
+      12
+     ]
+    }
+   ],
+   "method": "Auto"
+  },
+  "response": {
+   "method": "Johnson's rule",
+   "optimal": true,
+   "sequence": [
+    "B",
+    "E",
+    "D",
+    "C",
+    "A"
+   ],
+   "makespan": 35,
+   "inputOrderMakespan": 45,
+   "operations": [
+    {
+     "jobId": "B",
+     "machine": 1,
+     "start": 0,
+     "end": 3
+    },
+    {
+     "jobId": "B",
+     "machine": 2,
+     "start": 3,
+     "end": 9
+    },
+    {
+     "jobId": "E",
+     "machine": 1,
+     "start": 3,
+     "end": 10
+    },
+    {
+     "jobId": "E",
+     "machine": 2,
+     "start": 10,
+     "end": 22
+    },
+    {
+     "jobId": "D",
+     "machine": 1,
+     "start": 10,
+     "end": 20
+    },
+    {
+     "jobId": "D",
+     "machine": 2,
+     "start": 22,
+     "end": 29
+    },
+    {
+     "jobId": "C",
+     "machine": 1,
+     "start": 20,
+     "end": 28
+    },
+    {
+     "jobId": "C",
+     "machine": 2,
+     "start": 29,
+     "end": 33
+    },
+    {
+     "jobId": "A",
+     "machine": 1,
+     "start": 28,
+     "end": 33
+    },
+    {
+     "jobId": "A",
+     "machine": 2,
+     "start": 33,
+     "end": 35
+    }
+   ]
+  }
+ },
+ "flow/three": {
+  "payload": {
+   "jobs": [
+    {
+     "id": "J1",
+     "times": [
+      3,
+      9,
+      4
+     ]
+    },
+    {
+     "id": "J2",
+     "times": [
+      3,
+      1,
+      5
+     ]
+    },
+    {
+     "id": "J3",
+     "times": [
+      7,
+      1,
+      6
+     ]
+    },
+    {
+     "id": "J4",
+     "times": [
+      9,
+      5,
+      8
+     ]
+    },
+    {
+     "id": "J5",
+     "times": [
+      2,
+      9,
+      3
+     ]
+    }
+   ],
+   "method": "Auto"
+  },
+  "response": {
+   "method": "CDS (best of 2 sub-problems, k = 2)",
+   "optimal": false,
+   "sequence": [
+    "J2",
+    "J5",
+    "J1",
+    "J4",
+    "J3"
+   ],
+   "makespan": 42,
+   "inputOrderMakespan": 39,
+   "operations": [
+    {
+     "jobId": "J2",
+     "machine": 1,
+     "start": 0,
+     "end": 3
+    },
+    {
+     "jobId": "J2",
+     "machine": 2,
+     "start": 3,
+     "end": 4
+    },
+    {
+     "jobId": "J2",
+     "machine": 3,
+     "start": 4,
+     "end": 9
+    },
+    {
+     "jobId": "J5",
+     "machine": 1,
+     "start": 3,
+     "end": 5
+    },
+    {
+     "jobId": "J5",
+     "machine": 2,
+     "start": 5,
+     "end": 14
+    },
+    {
+     "jobId": "J5",
+     "machine": 3,
+     "start": 14,
+     "end": 17
+    },
+    {
+     "jobId": "J1",
+     "machine": 1,
+     "start": 5,
+     "end": 8
+    },
+    {
+     "jobId": "J1",
+     "machine": 2,
+     "start": 14,
+     "end": 23
+    },
+    {
+     "jobId": "J1",
+     "machine": 3,
+     "start": 23,
+     "end": 27
+    },
+    {
+     "jobId": "J4",
+     "machine": 1,
+     "start": 8,
+     "end": 17
+    },
+    {
+     "jobId": "J4",
+     "machine": 2,
+     "start": 23,
+     "end": 28
+    },
+    {
+     "jobId": "J4",
+     "machine": 3,
+     "start": 28,
+     "end": 36
+    },
+    {
+     "jobId": "J3",
+     "machine": 1,
+     "start": 17,
+     "end": 24
+    },
+    {
+     "jobId": "J3",
+     "machine": 2,
+     "start": 28,
+     "end": 29
+    },
+    {
+     "jobId": "J3",
+     "machine": 3,
+     "start": 36,
+     "end": 42
+    }
+   ]
+  }
+ }
+}
