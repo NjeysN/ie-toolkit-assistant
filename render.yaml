@@ -1,0 +1,35 @@
+# Render Blueprint: two free web services.
+# The API key and the solver's address are entered in the Render dashboard, never in the repo.
+services:
+  - type: web
+    name: ie-toolkit-solver
+    runtime: docker
+    plan: free
+    repo: https://github.com/NjeysN/ie-toolkit
+    branch: main
+    dockerfilePath: ./src/IEToolkit.Api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+
+  - type: web
+    name: ie-toolkit-assistant
+    runtime: python
+    plan: free
+    repo: https://github.com/NjeysN/ie-toolkit-assistant
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn assistant.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SOLVER_URL
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: ALLOWED_ORIGINS
+        value: https://njeysn.github.io
+      - key: RATE_LIMIT_PER_HOUR
+        value: "20"
+      - key: DAILY_LIMIT
+        value: "200"
